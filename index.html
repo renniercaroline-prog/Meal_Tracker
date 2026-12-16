@@ -112,6 +112,12 @@ body.sheet-mode main,body.sheet-mode nav{display:none}
 .ing .body{flex:1;min-width:0}
 .ing input.g{width:74px;text-align:right;padding:7px 8px}
 .ing .unmatched{color:var(--danger)}
+.burn{margin-top:10px;padding:14px 16px}
+.burn .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.burn .lab{font-size:13px;color:var(--muted)}
+.burn b{display:block;font-size:20px;font-weight:700;margin-top:2px}
+.burn b.under{color:var(--kcal)}.burn b.over{color:var(--danger)}
+.burn .cap{font-size:12px;color:var(--muted);margin-top:8px}
 .favs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:14px 0 0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .favs::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:500;font-size:14px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
@@ -151,6 +157,16 @@ body.sheet-mode main,body.sheet-mode nav{display:none}
       </div>
     </div>
 
+    <div class="hero burn">
+      <div class="g3">
+        <div><div class="lab">Steps</div><b id="hSteps">0</b></div>
+        <div><div class="lab">Burned</div><b id="hActive">0</b></div>
+        <div><div class="lab">Balance</div><b id="hBal">0</b></div>
+      </div>
+      <div class="cap" id="hCap"></div>
+      <div class="btnrow" style="margin-top:10px"><button class="btn secondary sm" id="hPaste" style="flex:1">Paste from Health</button><button class="btn secondary sm" id="hEdit" style="flex:1">Edit</button></div>
+    </div>
+
     <div id="favRow"></div>
     <div class="btnrow">
       <button class="btn green" id="addFood">Add food</button>
@@ -177,6 +193,7 @@ body.sheet-mode main,body.sheet-mode nav{display:none}
     <div class="grid2" style="margin:10px 0 20px">
       <div class="field"><label>Calories (kcal)</label><input type="number" inputmode="numeric" id="tKcal"></div>
       <div class="field"><label>Protein (g)</label><input type="number" inputmode="numeric" id="tPro"></div>
+      <div class="field"><label>Base burn (kcal/day)</label><input type="number" inputmode="numeric" id="tBmr"></div>
     </div>
     <h2>My foods</h2>
     <p class="small muted" style="margin:4px 0 10px">Foods you entered from a label. Values are per 100 g.</p>
@@ -189,7 +206,7 @@ body.sheet-mode main,body.sheet-mode nav{display:none}
       <label class="btn secondary" style="cursor:pointer">Import<input type="file" id="importFile" accept="application/json" style="display:none"></label>
     </div>
     <button class="btn danger" id="wipeBtn" style="margin-top:24px">Delete everything</button>
-    <p class="small muted" style="text-align:center;margin-top:20px">Version 14 Dec 2026 (d)</p>
+    <p class="small muted" style="text-align:center;margin-top:20px">Version 16 Dec 2026</p>
   </section>
 </main>
 
@@ -231,7 +248,7 @@ const GENERIC = [
 
 /* ---------- state ---------- */
 const KEY="plate_v1";
-const DEFAULT={targets:{kcal:2000,protein:130},foods:[],recipes:[],log:{},draft:null,favs:[]};
+const DEFAULT={targets:{kcal:2000,protein:130,bmr:1400},foods:[],recipes:[],log:{},draft:null,favs:[],health:{}};
 let S=load();
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.targets)return Object.assign({},DEFAULT,j);}catch(e){}return JSON.parse(JSON.stringify(DEFAULT));}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast("Could not save: storage full or blocked");}}
@@ -517,6 +534,7 @@ function renderToday(){
   document.getElementById("kcalTarget").textContent=T.kcal?`${r0(Math.max(0,T.kcal-t.k))} left of ${T.kcal}`:"";
   document.getElementById("proTarget").textContent=T.protein?`${r0(Math.max(0,T.protein-t.p))} left of ${T.protein}`:"";
   renderFavs();
+  renderHealth(k,t.k);
   const kb=document.getElementById("kcalBar"),pb=document.getElementById("proBar");
   kb.style.width=(T.kcal?Math.min(100,t.k/T.kcal*100):0)+"%";kb.classList.toggle("over",T.kcal&&t.k>T.kcal);
   pb.style.width=(T.protein?Math.min(100,t.p/T.protein*100):0)+"%";pb.classList.toggle("over",false);
@@ -528,6 +546,61 @@ function renderToday(){
   list.querySelectorAll(".item").forEach(el=>el.onclick=()=>editEntry(el.dataset.id));
   list.querySelectorAll(".x").forEach(b=>b.onclick=ev=>{ev.stopPropagation();if(confirm("Remove this from the log?")){S.log[k]=es.filter(e=>e.id!==b.dataset.id);save();renderToday();}});
 }
+/* ---------- Apple Health (via Shortcut + clipboard) ---------- */
+function bmr(){return S.targets.bmr==null?1400:S.targets.bmr;}
+function renderHealth(k,eaten){
+  const H=(S.health||{})[k]||{};
+  const act=H.active||0;
+  document.getElementById("hSteps").textContent=H.steps!=null?r0(H.steps).toLocaleString("en-GB"):"-";
+  document.getElementById("hActive").textContent=H.active!=null?r0(H.active)+" kcal":"-";
+  const bal=eaten-bmr()-act,b=document.getElementById("hBal");
+  b.textContent=r0(Math.abs(bal))+(bal<=0?" under":" over");
+  b.className=bal<=0?"under":"over";
+  document.getElementById("hCap").textContent=`Balance = eaten ${r0(eaten)} minus base ${r0(bmr())} minus burned ${r0(act)}`;
+}
+function parseHealth(txt){
+  if(!txt)return null;
+  const num=re=>{const m=txt.match(re);return m?parseFloat(m[1].replace(/,/g,"")):null;};
+  const steps=num(/steps\D{0,6}(\d[\d,]*(?:\.\d+)?)/i),active=num(/active\D{0,6}(\d[\d,]*(?:\.\d+)?)/i);
+  if(steps==null&&active==null)return null;
+  const d=txt.match(/(\d{4}-\d{2}-\d{2})/);
+  return {steps,active,date:d?d[1]:dkey(viewDate)};
+}
+function applyHealth(h){
+  S.health=S.health||{};
+  const cur=S.health[h.date]||{};
+  S.health[h.date]={steps:h.steps!=null?h.steps:cur.steps,active:h.active!=null?h.active:cur.active};
+  save();
+  const [y,m,d]=h.date.split("-").map(Number);viewDate=new Date(y,m-1,d);
+  renderToday();
+  toast("Health data saved for "+(h.date===dkey(new Date())?"today":viewDate.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})));
+}
+function editHealth(msg){
+  const k=dkey(viewDate),H=(S.health||{})[k]||{};
+  openSheet("Steps and burned",`
+    ${msg?`<div class="note">${esc(msg)}</div>`:""}
+    <div class="grid2">
+      <div class="field"><label>Steps</label><input type="number" inputmode="numeric" id="heSteps" value="${H.steps!=null?r0(H.steps):""}"></div>
+      <div class="field"><label>Active calories burned</label><input type="number" inputmode="numeric" id="heActive" value="${H.active!=null?r0(H.active):""}"></div>
+    </div>
+    <div class="field"><label>Or paste the shortcut's text here</label><textarea id="heText" rows="2" placeholder="Plate steps 8432 active 412 date 2026-12-16"></textarea></div>
+    <button class="btn green" id="heSave">Save</button>`);
+  document.getElementById("heSave").onclick=()=>{
+    const p=parseHealth(document.getElementById("heText").value);
+    if(p){closeSheet();applyHealth(p);return;}
+    const st=document.getElementById("heSteps").value,ac=document.getElementById("heActive").value;
+    closeSheet();applyHealth({date:k,steps:st===""?null:parseFloat(st),active:ac===""?null:parseFloat(ac)});
+  };
+}
+document.getElementById("hPaste").onclick=async()=>{
+  let txt="";
+  try{txt=await navigator.clipboard.readText();}catch(e){}
+  const p=parseHealth(txt);
+  if(p)applyHealth(p);
+  else editHealth("Couldn't read the copied text. Run the Plate shortcut first, then paste its text below (press and hold in the box, then Paste), or type the numbers.");
+};
+document.getElementById("hEdit").onclick=()=>editHealth("");
+
 document.getElementById("dayPrev").onclick=()=>{viewDate.setDate(viewDate.getDate()-1);renderToday();};
 document.getElementById("dayNext").onclick=()=>{viewDate.setDate(viewDate.getDate()+1);renderToday();};
 document.getElementById("addFood").onclick=()=>openPicker("Add food",f=>{addEntry(mkEntry(f.name,"g",f.grams,{k:f.per100.k/100,p:f.per100.p/100,c:f.per100.c/100,f:f.per100.f/100}));toast("Added");},{allowFav:true});
@@ -659,6 +732,7 @@ async function matchLine(line){
 function renderSettings(){
   document.getElementById("tKcal").value=S.targets.kcal||"";
   document.getElementById("tPro").value=S.targets.protein||"";
+  document.getElementById("tBmr").value=bmr();
   const list=document.getElementById("foodList");
   if(!S.foods.length){list.innerHTML='<div class="empty">No saved foods yet.</div>';return;}
   list.innerHTML=S.foods.map(f=>`<div class="item"><div class="body"><div class="name">${esc(f.name)}</div><div class="meta">${r0(f.per100.k)} kcal, ${r1(f.per100.p)} g protein${f.code?", barcode "+esc(f.code):""}</div></div><button class="x" data-id="${f.id}" aria-label="Remove">&times;</button></div>`).join("");
@@ -666,6 +740,7 @@ function renderSettings(){
 }
 document.getElementById("tKcal").oninput=e=>{S.targets.kcal=parseFloat(e.target.value)||0;save();};
 document.getElementById("tPro").oninput=e=>{S.targets.protein=parseFloat(e.target.value)||0;save();};
+document.getElementById("tBmr").oninput=e=>{const v=parseFloat(e.target.value);S.targets.bmr=v>=0?v:1400;save();};
 document.getElementById("newFood").onclick=()=>{openSheet("Add a food",'<div id="lfBox"></div>');labelForm(document.getElementById("lfBox"),"",()=>{closeSheet();renderSettings();toast("Saved");});};
 document.getElementById("exportBtn").onclick=()=>{
   const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});const a=document.createElement("a");
