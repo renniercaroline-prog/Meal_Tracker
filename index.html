@@ -206,7 +206,7 @@ body.sheet-mode main,body.sheet-mode nav{display:none}
       <label class="btn secondary" style="cursor:pointer">Import<input type="file" id="importFile" accept="application/json" style="display:none"></label>
     </div>
     <button class="btn danger" id="wipeBtn" style="margin-top:24px">Delete everything</button>
-    <p class="small muted" style="text-align:center;margin-top:20px">Version 16 Dec 2026</p>
+    <p class="small muted" style="text-align:center;margin-top:20px">Version 16 Dec 2026 (b)</p>
   </section>
 </main>
 
@@ -561,7 +561,7 @@ function renderHealth(k,eaten){
 function parseHealth(txt){
   if(!txt)return null;
   const num=re=>{const m=txt.match(re);return m?parseFloat(m[1].replace(/,/g,"")):null;};
-  const steps=num(/steps\D{0,6}(\d[\d,]*(?:\.\d+)?)/i),active=num(/active\D{0,6}(\d[\d,]*(?:\.\d+)?)/i);
+  const steps=num(/steps[\s:=]*(\d[\d,]*(?:\.\d+)?)/i),active=num(/active[\s:=]*(\d[\d,]*(?:\.\d+)?)/i);
   if(steps==null&&active==null)return null;
   const d=txt.match(/(\d{4}-\d{2}-\d{2})/);
   return {steps,active,date:d?d[1]:dkey(viewDate)};
