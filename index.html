@@ -206,7 +206,7 @@ body.sheet-mode main,body.sheet-mode nav{display:none}
       <label class="btn secondary" style="cursor:pointer">Import<input type="file" id="importFile" accept="application/json" style="display:none"></label>
     </div>
     <button class="btn danger" id="wipeBtn" style="margin-top:24px">Delete everything</button>
-    <p class="small muted" style="text-align:center;margin-top:20px">Version 16 Dec 2026 (b)</p>
+    <p class="small muted" style="text-align:center;margin-top:20px">Version 16 Dec 2026 (c)</p>
   </section>
 </main>
 
@@ -246,9 +246,31 @@ const GENERIC = [
 ["Dark chocolate 70%",598,8,46,43],["Soy sauce",53,8,5,0.6],["Mayonnaise",680,1,1,75],["Ketchup",101,1,25,0.2],["Pesto",450,5,6,45],["Tomato passata",30,1.3,5,0.2],["Coconut milk, canned",197,2,3,21],["Stock (made up)",5,0.4,0.5,0.2]
 ].map(([n,k,p,c,f])=>({name:n,per100:{k,p,c,f},src:"generic"}));
 
+/* typical portions for the generic list: [label, grams] */
+const PORTIONS={
+"Chicken breast (raw)":[["1 breast",170]],"Chicken thigh, skinless (raw)":[["1 thigh",100]],"Turkey breast (raw)":[["1 portion",125]],"Turkey mince 7% (raw)":[["1 portion",125]],
+"Beef mince 5% (raw)":[["1 portion",125]],"Beef mince 20% (raw)":[["1 portion",125]],"Beef steak, sirloin (raw)":[["1 steak",225]],"Pork loin (raw)":[["1 chop",150]],"Bacon, back (raw)":[["1 rasher",25]],
+"Salmon fillet (raw)":[["1 fillet",120]],"Cod fillet (raw)":[["1 fillet",140]],"Tuna, canned in water (drained)":[["1 can",100]],"Prawns (raw)":[["1 portion",100]],"Smoked salmon":[["1 portion",50]],
+"Egg, whole (raw)":[["1 egg",50],["2 eggs",100],["3 eggs",150]],"Egg white":[["1 white",33]],"Greek yogurt 0% fat":[["1 pot",170]],"Greek yogurt, full fat":[["1 pot",170]],"Skyr":[["1 pot",150]],"Cottage cheese":[["1 portion",100]],
+"Milk, semi-skimmed":[["splash",30],["1 glass",200]],"Milk, whole":[["splash",30],["1 glass",200]],"Milk, skimmed":[["splash",30],["1 glass",200]],"Oat milk":[["splash",30],["1 glass",200]],"Whey protein powder":[["1 scoop",30]],
+"Cheddar":[["1 portion",30]],"Feta":[["1 portion",30]],"Mozzarella":[["1 ball",125]],"Parmesan":[["1 tbsp grated",5]],"Halloumi":[["2 slices",40]],"Cream cheese":[["1 tbsp",30]],"Butter":[["1 tsp",5],["1 tbsp",14]],
+"Oats, rolled":[["1 portion",40]],"Rice, white (raw)":[["1 portion",75]],"Rice, brown (raw)":[["1 portion",75]],"Pasta, dry":[["1 portion",75]],"Quinoa (raw)":[["1 portion",60]],"Couscous (raw)":[["1 portion",60]],
+"Bread, white (slice)":[["1 slice",36],["2 slices",72]],"Bread, wholemeal":[["1 slice",40],["2 slices",80]],"Sourdough":[["1 slice",50],["2 slices",100]],"Tortilla wrap":[["1 wrap",62]],"Pitta bread":[["1 pitta",60]],
+"Potato (raw)":[["1 medium",175]],"Sweet potato (raw)":[["1 medium",130]],"Chickpeas, canned (drained)":[["½ can",120],["1 can",240]],"Black beans, canned (drained)":[["½ can",120],["1 can",240]],
+"Kidney beans, canned (drained)":[["½ can",120],["1 can",240]],"Baked beans":[["½ can",207]],"Tofu, firm":[["1 portion",100]],"Edamame (shelled)":[["1 portion",80]],"Hummus":[["2 tbsp",30]],
+"Avocado":[["½ avocado",70],["1 avocado",140]],"Banana":[["1 medium",118]],"Apple":[["1 medium",182]],"Blueberries":[["1 handful",80]],"Strawberries":[["1 handful",80]],"Raspberries":[["1 handful",80]],"Orange":[["1 medium",130]],
+"Grapes":[["1 handful",80]],"Mango":[["1 portion",80]],"Pineapple":[["1 portion",80]],"Kiwi":[["1 kiwi",75]],"Lemon juice":[["1 tbsp",15]],"Dates":[["1 medjool",24]],
+"Broccoli":[["1 portion",80]],"Spinach":[["1 handful",30]],"Kale":[["1 handful",30]],"Carrot":[["1 medium",60]],"Tomato":[["1 medium",120]],"Cherry tomatoes":[["1 portion",80]],"Cucumber":[["1 portion",80]],
+"Bell pepper":[["½ pepper",60],["1 pepper",120]],"Onion":[["1 medium",110]],"Garlic":[["1 clove",3]],"Mushrooms":[["1 portion",80]],"Courgette":[["1 courgette",200]],"Aubergine":[["1 aubergine",300]],"Peas, frozen":[["1 portion",80]],
+"Sweetcorn":[["1 portion",80]],"Green beans":[["1 portion",80]],"Asparagus":[["1 portion",80]],"Lettuce":[["1 handful",30]],"Rocket":[["1 handful",20]],"Cauliflower":[["1 portion",80]],"Beetroot":[["1 portion",80]],
+"Olive oil":[["1 tsp",5],["1 tbsp",14]],"Coconut oil":[["1 tsp",5],["1 tbsp",14]],"Peanut butter":[["1 tbsp",16]],"Almond butter":[["1 tbsp",16]],"Almonds":[["1 handful",30]],"Walnuts":[["1 handful",30]],"Cashews":[["1 handful",30]],
+"Chia seeds":[["1 tbsp",12]],"Flaxseed":[["1 tbsp",10]],"Pumpkin seeds":[["1 tbsp",10]],"Honey":[["1 tsp",7],["1 tbsp",21]],"Maple syrup":[["1 tbsp",20]],"Sugar":[["1 tsp",4]],"Jam":[["1 tbsp",15]],
+"Dark chocolate 70%":[["2 squares",20]],"Soy sauce":[["1 tbsp",15]],"Mayonnaise":[["1 tbsp",15]],"Ketchup":[["1 tbsp",17]],"Pesto":[["1 tbsp",15]],"Coconut milk, canned":[["1 can",400]]
+};
+
 /* ---------- state ---------- */
 const KEY="plate_v1";
-const DEFAULT={targets:{kcal:2000,protein:130,bmr:1400},foods:[],recipes:[],log:{},draft:null,favs:[],health:{}};
+const DEFAULT={targets:{kcal:2000,protein:130,bmr:1400},foods:[],recipes:[],log:{},draft:null,favs:[],health:{},lastAmt:{}};
 let S=load();
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.targets)return Object.assign({},DEFAULT,j);}catch(e){}return JSON.parse(JSON.stringify(DEFAULT));}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast("Could not save: storage full or blocked");}}
@@ -369,7 +391,10 @@ function openPicker(title,onPick,opts={}){
   function showChoose(food){
     document.getElementById("pkScanArea").innerHTML="";res.innerHTML="";status.innerHTML="";
     const sg=food.serving&&food.serving.g>0?food.serving.g:null;
-    const startG=opts.defaultGrams??(sg||100);
+    S.lastAmt=S.lastAmt||{};
+    const key=food.name.toLowerCase(),last=S.lastAmt[key];
+    const startG=opts.defaultGrams??last??(sg||100);
+    const ports=PORTIONS[food.name]||[];
     choose.innerHTML=`
       <div class="item" style="margin-top:12px"><div class="body"><div class="name">${esc(food.name)}</div><div class="meta">${r0(food.per100.k)} kcal, ${r1(food.per100.p)} g protein per 100 g</div></div></div>
       ${sg?`<div class="grid2">
@@ -377,13 +402,16 @@ function openPicker(title,onPick,opts={}){
         <div class="field"><label>Grams</label><input type="number" inputmode="decimal" id="pkG" value="${r0(startG)}"></div>
       </div><p class="small muted" style="margin:-4px 0 12px">1 serving = ${r0(sg)} g${food.serving.label&&!/^\s*\d+(\.\d+)?\s*g\s*$/i.test(food.serving.label)?" ("+esc(food.serving.label)+")":""}</p>`
       :`<div class="field"><label>Grams</label><input type="number" inputmode="decimal" id="pkG" value="${startG}"></div>`}
+      ${ports.length?`<div class="favs" style="margin:-4px 0 12px">${ports.map(([l,gr])=>`<button class="chip" data-g="${gr}">${esc(l)}<small>${gr} g</small></button>`).join("")}</div>`:""}
+      ${last!=null&&opts.defaultGrams==null?`<p class="small muted" style="margin:-4px 0 12px">Filled in from last time (${r0(last)} g)</p>`:""}
       ${opts.allowFav&&!findFav("food",food.name)?'<label class="small" style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="pkFav" style="width:auto"> Add to favourites</label>':""}
       <button class="btn green" id="pkAdd">${esc(opts.addLabel||"Add")}</button>
       <button class="btn secondary" id="pkBack" style="margin-top:8px">Pick something else</button>`;
     const g=document.getElementById("pkG"),s$=document.getElementById("pkS");
     if(s$){s$.oninput=()=>{const s=parseFloat(s$.value);if(s>0)g.value=r0(s*sg);};g.oninput=()=>{const v=parseFloat(g.value);if(v>0)s$.value=+(v/sg).toFixed(2);};s$.focus();s$.select();}
     else{g.focus();g.select();}
-    document.getElementById("pkAdd").onclick=()=>{const grams=parseFloat(g.value);if(!(grams>0)){toast("Enter the grams");return;}const fv=document.getElementById("pkFav");if(fv&&fv.checked)addFavFood(food.name,food.per100,grams);onPick({name:food.name,grams,per100:{...food.per100}});closeSheet();};
+    choose.querySelectorAll(".chip[data-g]").forEach(b=>b.onclick=()=>{g.value=b.dataset.g;if(s$)s$.value=+(b.dataset.g/sg).toFixed(2);});
+    document.getElementById("pkAdd").onclick=()=>{const grams=parseFloat(g.value);if(!(grams>0)){toast("Enter the grams");return;}S.lastAmt[key]=grams;save();const fv=document.getElementById("pkFav");if(fv&&fv.checked)addFavFood(food.name,food.per100,grams);onPick({name:food.name,grams,per100:{...food.per100}});closeSheet();};
     document.getElementById("pkBack").onclick=()=>{choose.innerHTML="";q.focus();runSearch();};
   }
   function renderResults(list,label){
@@ -446,7 +474,7 @@ function labelForm(container,prefillName,onSaved){
 
 /* ---------- nutrition maths ---------- */
 const scale=(per100,grams)=>({k:per100.k*grams/100,p:per100.p*grams/100,c:per100.c*grams/100,f:per100.f*grams/100});
-function recipeTotals(r){const t={k:0,p:0,c:0,f:0,grams:0};for(const i of r.ingredients){if(!i.per100)continue;const s=scale(i.per100,i.grams||0);t.k+=s.k;t.p+=s.p;t.c+=s.c;t.f+=s.f;t.grams+=i.grams||0;}return t;}
+function recipeTotals(r){if(r.totalsOnly){const sv=r.servings||1,m=r.manual||{};return {k:(m.k||0)*sv,p:(m.p||0)*sv,c:0,f:0,grams:0};}const t={k:0,p:0,c:0,f:0,grams:0};for(const i of r.ingredients){if(!i.per100)continue;const s=scale(i.per100,i.grams||0);t.k+=s.k;t.p+=s.p;t.c+=s.c;t.f+=s.f;t.grams+=i.grams||0;}return t;}
 
 /* ---------- favourites ---------- */
 function favKey(f){return f.type==="recipe"?"r:"+f.recipeId:"f:"+f.name.toLowerCase();}
@@ -613,7 +641,7 @@ function renderRecipes(){
   if(S.draft)document.getElementById("resumeDraft").onclick=()=>openBuilder();
   const list=document.getElementById("recipeList");
   if(!S.recipes.length){list.innerHTML='<div class="empty">No recipes yet. Make one and it stays here for good.</div>';return;}
-  list.innerHTML=S.recipes.map(r=>{const t=recipeTotals(r),sv=r.servings||1;return `<div class="item tap" data-id="${r.id}"><div class="body"><div class="name">${esc(r.name)}</div><div class="meta">${sv} serving${sv===1?"":"s"}, ${r.ingredients.length} ingredients</div></div><div class="nums"><b>${r0(t.k/sv)} kcal</b>${r1(t.p/sv)} g protein / serving</div></div>`;}).join("");
+  list.innerHTML=S.recipes.map(r=>{const t=recipeTotals(r),sv=r.servings||1;return `<div class="item tap" data-id="${r.id}"><div class="body"><div class="name">${esc(r.name)}</div><div class="meta">${sv} serving${sv===1?"":"s"}, ${r.totalsOnly?"totals only":r.ingredients.length+" ingredients"}</div></div><div class="nums"><b>${r0(t.k/sv)} kcal</b>${r1(t.p/sv)} g protein / serving</div></div>`;}).join("");
   list.querySelectorAll(".item").forEach(el=>el.onclick=()=>openRecipe(el.dataset.id));
 }
 function openRecipe(id){
@@ -621,16 +649,16 @@ function openRecipe(id){
   const t=recipeTotals(r),sv=r.servings||1;
   openSheet(r.name,`
     <div class="hero" style="padding:14px 16px">
-      <div class="grid2"><div><div class="small muted">Per serving</div><b>${r0(t.k/sv)} kcal, ${r1(t.p/sv)} g protein</b></div><div><div class="small muted">Whole batch (${r0(t.grams)} g raw)</div><b>${r0(t.k)} kcal, ${r1(t.p)} g protein</b></div></div>
+      <div class="grid2"><div><div class="small muted">Per serving</div><b>${r0(t.k/sv)} kcal, ${r1(t.p/sv)} g protein</b></div><div><div class="small muted">Whole batch${t.grams>0?" ("+r0(t.grams)+" g raw)":""}</div><b>${r0(t.k)} kcal, ${r1(t.p)} g protein</b></div></div>
     </div>
     <div class="grid2" style="margin-top:14px">
       <div class="field"><label>Servings to add</label><input type="number" inputmode="decimal" id="rcSv" value="1" step="0.5"></div>
-      <div class="field"><label>or raw grams</label><input type="number" inputmode="decimal" id="rcG" placeholder="e.g. 250"></div>
+      <div class="field" ${t.grams>0?"":'style="display:none"'}><label>or raw grams</label><input type="number" inputmode="decimal" id="rcG" placeholder="e.g. 250"></div>
     </div>
     <button class="btn green" id="rcAdd">Add to today</button>
     <div class="btnrow"><button class="btn secondary" id="rcFav">${findFav("recipe",r.id)?"Unfavourite":"Favourite"}</button><button class="btn secondary" id="rcEdit">Edit</button><button class="btn danger" id="rcDel">Delete</button></div>
-    <h2 style="margin:20px 0 6px">Ingredients</h2>
-    ${r.ingredients.map(i=>`<div class="ing"><div class="body"><div>${esc(i.name)}</div></div><div class="small muted">${r0(i.grams)} g</div></div>`).join("")}
+    ${!r.totalsOnly&&r.ingredients.length?'<h2 style="margin:20px 0 6px">Ingredients</h2>':""}
+    ${r.totalsOnly?"":r.ingredients.map(i=>`<div class="ing"><div class="body"><div>${esc(i.name)}</div></div><div class="small muted">${r0(i.grams)} g</div></div>`).join("")}
     ${r.method?`<h2 style="margin:20px 0 6px">Method</h2><p style="white-space:pre-wrap;line-height:1.5">${esc(r.method)}</p>`:""}`);
   const sv$=document.getElementById("rcSv"),g$=document.getElementById("rcG");
   sv$.oninput=()=>{if(sv$.value)g$.value="";};g$.oninput=()=>{if(g$.value)sv$.value="";};
@@ -660,11 +688,20 @@ function openBuilder(){
     <div class="field"><label>Name</label><input id="bName" value="${esc(d.name)}" placeholder="e.g. Chicken and rice bowls"></div>
     <div class="field"><label>How many servings does this make?</label><input type="number" inputmode="decimal" id="bSv" value="${d.servings||1}" step="0.5"></div>
     <div class="note">Autosaves as you go. Close this, cook, come back later and it will be here.</div>
-    <h2 style="margin:12px 0 4px">Ingredients</h2>
+    <div class="btnrow" style="margin:4px 0 12px"><button class="btn sm ${d.totalsOnly?"secondary":""}" id="bModeIng" style="flex:1">Ingredients</button><button class="btn sm ${d.totalsOnly?"":"secondary"}" id="bModeTot" style="flex:1">Just totals</button></div>
+    <div id="bTotSec" style="display:${d.totalsOnly?"block":"none"}">
+      <div class="grid2">
+        <div class="field"><label>Calories per serving</label><input type="number" inputmode="decimal" id="bK" value="${d.manual&&d.manual.k!=null?d.manual.k:""}"></div>
+        <div class="field"><label>Protein per serving (g)</label><input type="number" inputmode="decimal" id="bP" value="${d.manual&&d.manual.p!=null?d.manual.p:""}"></div>
+      </div>
+    </div>
+    <div id="bIngSec" style="display:${d.totalsOnly?"none":"block"}">
+    <h2 style="margin:0 0 4px">Ingredients</h2>
     <div id="bIngs"></div>
     <div id="bTotals" class="small muted" style="padding:8px 0"></div>
     <div class="btnrow" style="margin-top:4px"><button class="btn secondary" id="bAdd">Add ingredient</button><button class="btn secondary" id="bPaste">Paste a list</button></div>
     <div id="bPasteArea"></div>
+    </div>
     <div class="field" style="margin-top:18px"><label>Method (optional)</label><textarea id="bMethod" rows="5" placeholder="How you make it. Steps, oven temp, timings, whatever you want to remember.">${esc(d.method||"")}</textarea></div>
     <button class="btn green" id="bSave" style="margin-top:6px">Save recipe</button>
     <button class="btn danger" id="bDiscard" style="margin-top:8px">Discard draft</button>`,renderRecipes);
@@ -672,6 +709,11 @@ function openBuilder(){
   name$.oninput=()=>{d.name=name$.value;save();};
   sv$.oninput=()=>{d.servings=parseFloat(sv$.value)||1;save();};
   const m$=document.getElementById("bMethod");m$.oninput=()=>{d.method=m$.value;save();};
+  document.getElementById("bModeIng").onclick=()=>{d.totalsOnly=false;save();openBuilder();};
+  document.getElementById("bModeTot").onclick=()=>{d.totalsOnly=true;save();openBuilder();};
+  const k$=document.getElementById("bK"),p$=document.getElementById("bP");
+  const setManual=()=>{d.manual={k:k$.value===""?null:parseFloat(k$.value),p:p$.value===""?null:parseFloat(p$.value)};save();};
+  k$.oninput=setManual;p$.oninput=setManual;
   function renderIngs(){
     const box=document.getElementById("bIngs");
     if(!d.ingredients.length){box.innerHTML='<div class="muted small" style="padding:6px 0">No ingredients yet.</div>';}
@@ -702,8 +744,11 @@ function openBuilder(){
   };
   document.getElementById("bSave").onclick=()=>{
     if(!d.name.trim()){toast("Give it a name");name$.focus();return;}
-    if(d.ingredients.some(i=>!i.per100)){toast("Some ingredients are not matched yet");return;}
-    if(!d.ingredients.length){toast("Add at least one ingredient");return;}
+    if(d.totalsOnly){if(!(d.manual&&d.manual.k>0)){toast("Enter the calories per serving");return;}}
+    else{
+      if(d.ingredients.some(i=>!i.per100)){toast("Some ingredients are not matched yet");return;}
+      if(!d.ingredients.length){toast("Add at least one ingredient");return;}
+    }
     const idx=S.recipes.findIndex(r=>r.id===d.id);
     if(idx>=0)S.recipes[idx]=d;else S.recipes.push(d);
     S.draft=null;save();closeSheet();renderRecipes();toast("Saved "+d.name);
